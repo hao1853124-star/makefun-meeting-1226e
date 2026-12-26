@@ -1,57 +1,52 @@
-"""Meeting doze-off excuse entry for make.fun.
+# Slide-47 wake-up line: check the gag, then post it out.
+import os as os_m47
+import sys as sys_m47
 
-Reads the excuse from entry.txt beside this file, checks it
-against the competition gate (UTF-8, single line, 1-160
-characters), and writes it to /output/entry.txt when that
-directory exists, otherwise to a local output/ folder.
-"""
-
-from pathlib import Path
-
-MAX_CHARS = 160
-HERE = Path(__file__).resolve().parent
+CEILING_M47 = 160
+KEYS_M47 = ("buffering slide 47", "dreams", "been an email")
+BASE_M47 = os_m47.path.dirname(os_m47.path.abspath(__file__))
 
 
-def load_line() -> str:
-    raw = (HERE / "entry.txt").read_bytes()
-    text = raw.decode("utf-8")
-    line = text.strip()
-    if not line:
-        raise ValueError("entry.txt is empty")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if len(line) > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} chars, gate is {MAX_CHARS}")
-    if "slide 47" not in line:
-        raise ValueError("excuse lost its slide 47 detail")
-    if "  " in line:
-        raise ValueError("entry contains a double space")
-    if "been an email" not in line:
-        raise ValueError("excuse lost the email punchline")
-    if line[-1] not in ".!?":
-        raise ValueError("excuse must end with terminal punctuation")
-    return line
+def pull_m47():
+    source_m47 = os_m47.path.join(BASE_M47, "entry.txt")
+    with open(source_m47, "rb") as reader_m47:
+        chunk_m47 = reader_m47.read()
+    return chunk_m47.decode("utf-8").strip()
 
 
-def output_path() -> Path:
-    sealed = Path("/output")
-    if sealed.is_dir():
-        return sealed / "entry.txt"
-    local = HERE / "output"
-    local.mkdir(exist_ok=True)
-    return local / "entry.txt"
+def vet_m47(sentence_m47):
+    flags_m47 = []
+    if not sentence_m47:
+        flags_m47.append("empty wake-up excuse")
+    if "\n" in sentence_m47:
+        flags_m47.append("excuse wrapped onto two lines")
+    if len(sentence_m47) > CEILING_M47:
+        flags_m47.append("excuse exceeds 160 characters")
+    for key_m47 in KEYS_M47:
+        if key_m47 not in sentence_m47:
+            flags_m47.append("dropped detail " + key_m47)
+    if sentence_m47.count("  "):
+        flags_m47.append("double space in the excuse")
+    return flags_m47
 
 
-def main() -> None:
-    line = load_line()
-    target = output_path()
-    target.write_text(line + "\n", encoding="utf-8")
-    written = target.read_text(encoding="utf-8").strip()
-    if written != line:
-        raise RuntimeError("read-back does not match the meeting excuse")
-    print(f"wrote {len(line)} characters to {target}")
-    print(line)
+def launch_m47():
+    excuse_m47 = pull_m47()
+    flags_m47 = vet_m47(excuse_m47)
+    if flags_m47:
+        sys_m47.exit("meeting entry blocked: " + "; ".join(flags_m47))
+    if os_m47.path.isdir("/output"):
+        landing_m47 = os_m47.path.join("/output", "entry.txt")
+    else:
+        folder_m47 = os_m47.path.join(BASE_M47, "output")
+        os_m47.makedirs(folder_m47, exist_ok=True)
+        landing_m47 = os_m47.path.join(folder_m47, "entry.txt")
+    with open(landing_m47, "w", encoding="utf-8") as writer_m47:
+        writer_m47.write(excuse_m47 + "\n")
+    echo_m47 = open(landing_m47, encoding="utf-8").read().strip()
+    assert echo_m47 == excuse_m47, "posted excuse changed on the way"
+    print("meeting excuse posted (%d chars)" % len(excuse_m47))
+    print(excuse_m47)
 
 
-if __name__ == "__main__":
-    main()
+launch_m47()
